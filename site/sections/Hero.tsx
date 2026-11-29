@@ -88,9 +88,11 @@ export function Hero({
           >
             {profile.headline}
           </motion.p>
-          <motion.p variants={item} className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-            {profile.summary}
-          </motion.p>
+          {profile.summary ? (
+            <motion.p variants={item} className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
+              {profile.summary}
+            </motion.p>
+          ) : null}
           <motion.p
             variants={item}
             className="mt-6 font-mono text-xs tracking-[0.12em] text-zinc-500"

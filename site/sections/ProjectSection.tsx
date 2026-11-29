@@ -120,11 +120,11 @@ export function ProjectSection({
       <h2 className="mt-2 font-display text-3xl tracking-tight md:text-4xl">
         {kind === 'work' ? '문제와 해결, 그리고 기여' : '관심에서 시작한 프로젝트'}
       </h2>
-      <p className="mt-4 max-w-3xl text-base leading-7 text-zinc-400">
-        {kind === 'work'
-          ? '실제 업무에서 해결한 문제와 맡은 역할을 정리했습니다. 설계 과정과 처리 구조는 프로젝트별 상세 설명에서 확인할 수 있습니다.'
-          : '관심사를 데이터와 서비스로 구현한 경험입니다.'}
-      </p>
+      {kind === 'side' ? (
+        <p className="mt-4 max-w-3xl text-base leading-7 text-zinc-400">
+          관심사를 데이터와 서비스로 구현한 경험입니다.
+        </p>
+      ) : null}
       <div className="mt-8">
         {list.map((item) => (
           <ProjectRow

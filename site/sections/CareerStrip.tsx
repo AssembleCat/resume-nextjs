@@ -20,9 +20,6 @@ export function CareerStrip({
 
   return (
     <div className="mt-4">
-      <p className="mb-3 text-xs text-zinc-400">
-        재직 기간별 흐름 · 회사명을 선택하면 경력 상세를 볼 수 있습니다.
-      </p>
       <div className="overflow-x-auto pb-2" role="region" aria-label="재직 기간별 가로 타임라인">
         <div className="min-w-[640px]">
           <div className="flex h-16 border border-white/10">

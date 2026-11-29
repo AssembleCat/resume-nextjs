@@ -51,7 +51,7 @@ export declare namespace IProfile {
     image: string | { src: string };
     role: string;
     headline: string;
-    summary: string;
+    summary?: string;
     name: { title: string; small?: string };
     contact: Contact[];
   }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Payload } from '../../payload';
 import { IProject, IRow } from '../../payload/types';
 import { totalPeriodLabel, uniqueSkills } from '../lib/career';
@@ -14,7 +15,7 @@ function ResumeDescriptions({ items }: { items: IRow.Description[] }) {
         const { tag, body } = parseBracketTag(item.content);
         return (
           <li key={item.content}>
-            {tag ? <strong>{tag} · </strong> : null}
+            {tag ? <strong>{tag}: </strong> : null}
             {item.href ? <a href={item.href}>{body}</a> : body}
             {item.descriptions?.length ? <ResumeDescriptions items={item.descriptions} /> : null}
           </li>
@@ -60,14 +61,17 @@ export function ResumeDocument({
   isBlind: boolean;
   detailed: boolean;
 }) {
+  const [sideProjectsExpanded, setSideProjectsExpanded] = useState(false);
   const model = buildResumeModel(resume);
+  const sideProjects = model.independentProjects.filter((project) => !project.companyId);
+  const otherProjects = model.independentProjects.filter((project) => project.companyId);
   return (
     <main className="resume-paper" id="resume-document">
       <header className="resume-header">
         <p className="resume-role">{model.profile.role}</p>
         <h1>{model.profile.name.title}</h1>
         <p className="resume-headline">{model.profile.headline}</p>
-        <p>{model.profile.summary}</p>
+        {model.profile.summary ? <p>{model.profile.summary}</p> : null}
         <div className="resume-contacts">
           {model.profile.contact.map((contact) =>
             contact.link ? (
@@ -82,9 +86,9 @@ export function ResumeDocument({
         {!resume.experience.disable ? (
           <p className="resume-skills">
             {!resume.experience.disableTotalPeriod
-              ? `총 재직 기간 ${totalPeriodLabel(resume.experience)} · `
+              ? `총 재직 기간 ${totalPeriodLabel(resume.experience)} / `
               : ''}
-            {uniqueSkills(resume.experience).join(' · ')}
+            {uniqueSkills(resume.experience).join(', ')}
           </p>
         ) : null}
       </header>
@@ -102,7 +106,7 @@ export function ResumeDocument({
                   </div>
                   <ResumeDescriptions items={position.descriptions} />
                   {position.skillKeywords?.length ? (
-                    <p className="resume-tech">{position.skillKeywords.join(' · ')}</p>
+                    <p className="resume-tech">{position.skillKeywords.join(', ')}</p>
                   ) : null}
                 </div>
               ))}
@@ -113,16 +117,35 @@ export function ResumeDocument({
           ))}
         </section>
       ) : null}
-      {model.independentProjects.length ? (
+      {otherProjects.length ? (
         <section>
-          <h2>
-            {model.independentProjects.some((item) => item.companyId)
-              ? '기타 프로젝트'
-              : '사이드 프로젝트'}
-          </h2>
-          {model.independentProjects.map((item) => (
+          <h2>기타 프로젝트</h2>
+          {otherProjects.map((item) => (
             <ResumeProject key={item.id || item.title} item={item} detailed={detailed} />
           ))}
+        </section>
+      ) : null}
+      {sideProjects.length ? (
+        <section className="resume-side-projects" data-expanded={sideProjectsExpanded}>
+          <h2>
+            <button
+              type="button"
+              className="resume-section-toggle"
+              aria-expanded={sideProjectsExpanded}
+              aria-controls="resume-side-projects-content"
+              onClick={() => setSideProjectsExpanded((expanded) => !expanded)}
+            >
+              <span>사이드 프로젝트</span>
+              <span className="resume-toggle-label">
+                {sideProjects.length}개 {sideProjectsExpanded ? '접기 −' : '펼치기 +'}
+              </span>
+            </button>
+          </h2>
+          <div id="resume-side-projects-content" hidden={!sideProjectsExpanded}>
+            {sideProjects.map((item) => (
+              <ResumeProject key={item.id || item.title} item={item} detailed={detailed} />
+            ))}
+          </div>
         </section>
       ) : null}
       {model.education.length ? (

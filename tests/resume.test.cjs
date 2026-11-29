@@ -81,3 +81,19 @@ test('학교명 비공개와 요약/상세 출력이 실제 문서에 반영된�
   assert.ok(full.includes('허용된 포트와 저장소'));
   assert.ok(!compact.includes('허용된 포트와 저장소'));
 });
+
+test('사이드 프로젝트는 기본적으로 접히고 소속 경력이 숨겨진 업무 프로젝트는 별도로 유지된다', () => {
+  const html = render(visible(source(), { hide: 'lomin' }));
+  assert.match(html, /aria-expanded="false" aria-controls="resume-side-projects-content"/);
+  assert.match(html, /id="resume-side-projects-content" hidden=""/);
+  const hiddenContent = html.slice(html.indexOf('id="resume-side-projects-content"'));
+  assert.ok(hiddenContent.includes('data-project-id="stock-agent"'));
+  assert.ok(!hiddenContent.includes('data-project-id="lomin-backend"'));
+  assert.ok(html.includes('기타 프로젝트'));
+  assert.ok(html.includes('data-project-id="lomin-backend"'));
+});
+
+test('사이드 프로젝트를 모두 숨기면 빈 토글을 표시하지 않는다', () => {
+  const html = render(visible(source(), { hide: 'stock-agent,spire' }));
+  assert.ok(!html.includes('resume-side-projects-content'));
+});
