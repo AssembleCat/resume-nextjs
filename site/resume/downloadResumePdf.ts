@@ -2,8 +2,8 @@ import type { Content, ContentText, Style, TDocumentDefinitions } from 'pdfmake/
 
 const textStyles: Record<string, Style> = {
   'resume-role': { fontSize: 9, color: '#515965', characterSpacing: 1 },
-  'resume-headline': { fontSize: 12, bold: true, margin: [0, 0, 0, 6] },
-  'resume-skills': { fontSize: 9, color: '#515965', margin: [0, 10, 0, 0] },
+  'resume-headline': { fontSize: 12, bold: true, margin: [0, 0, 0, 4] },
+  'resume-skills': { fontSize: 9, color: '#515965', margin: [0, 8, 0, 0] },
   'resume-project-summary': { bold: true, margin: [0, 4, 0, 0] },
   'resume-outcomes': { fontSize: 8.5, color: '#4a5461', margin: [0, 4, 0, 0] },
   'resume-tech': { fontSize: 8.5, color: '#515965', margin: [0, 5, 0, 0] },
@@ -29,6 +29,28 @@ function toPdfContent(element: HTMLElement): Content {
   const text = () => inlineText(element);
   const hasClass = (name: string) => element.classList.contains(name);
 
+  if (hasClass('resume-company')) {
+    const [heading, ...entries] = children();
+    return {
+      // Repeat the company heading on continuation pages and keep it with an entry.
+      table: {
+        widths: ['*'],
+        headerRows: 1,
+        keepWithHeaderRows: 1,
+        dontBreakRows: true,
+        body: [[heading], ...entries.map((entry) => [entry])],
+      },
+      layout: {
+        hLineWidth: () => 0,
+        vLineWidth: () => 0,
+        paddingLeft: () => 0,
+        paddingRight: () => 0,
+        paddingTop: () => 0,
+        paddingBottom: () => 0,
+      },
+      margin: [0, 10, 0, 0],
+    };
+  }
   if (hasClass('resume-entry-heading')) {
     const [label, period] = Array.from(element.children);
     return {
@@ -47,12 +69,12 @@ function toPdfContent(element: HTMLElement): Content {
         ...inlineText(child),
       ]),
       fontSize: 9,
-      margin: [0, 8, 0, 0],
+      margin: [0, 6, 0, 0],
     };
   }
   if (hasClass('resume-header')) {
     return {
-      table: { widths: ['*'], body: [[{ stack: children(), margin: [0, 0, 0, 14] }]] },
+      table: { widths: ['*'], body: [[{ stack: children(), margin: [0, 0, 0, 12] }]] },
       layout: {
         hLineWidth: (index) => (index === 1 ? 1.5 : 0),
         hLineColor: () => '#20242b',
@@ -74,10 +96,10 @@ function toPdfContent(element: HTMLElement): Content {
         paddingTop: () => 0,
         paddingBottom: () => 0,
       },
-      margin: [0, 12, 0, 0],
+      margin: [0, 10, 0, 0],
     };
   }
-  if (element.tagName === 'UL') return { ul: children(), margin: [0, 5, 0, 0] };
+  if (element.tagName === 'UL') return { ul: children(), margin: [0, 4, 0, 0] };
   if (element.tagName === 'LI') {
     const nestedLists = Array.from(element.children).filter((child) => child.tagName === 'UL');
     const content = Array.from(element.childNodes)
@@ -85,11 +107,11 @@ function toPdfContent(element: HTMLElement): Content {
       .flatMap((child) => inlineText(child));
     return {
       stack: [{ text: content }, ...nestedLists.map((child) => toPdfContent(child as HTMLElement))],
-      margin: [0, 0, 0, 3],
+      margin: [0, 0, 0, 2],
     };
   }
   if (element.tagName === 'H1') {
-    return { text: text(), fontSize: 24, bold: true, margin: [0, 3, 0, 10] };
+    return { text: text(), fontSize: 24, bold: true, margin: [0, 3, 0, 8] };
   }
   if (element.tagName === 'H2') {
     return {
@@ -103,7 +125,7 @@ function toPdfContent(element: HTMLElement): Content {
         paddingBottom: () => 5,
       },
       headlineLevel: 1,
-      margin: [0, 18, 0, 10],
+      margin: [0, 14, 0, 8],
     };
   }
   if (element.tagName === 'H3') {
@@ -115,7 +137,6 @@ function toPdfContent(element: HTMLElement): Content {
   }
   return {
     stack: children(),
-    ...(hasClass('resume-company') ? { margin: [0, 14, 0, 0] } : {}),
     ...(hasClass('resume-position') ? { margin: [0, 5, 0, 0], unbreakable: true } : {}),
     ...(hasClass('resume-record') ? { margin: [0, 8, 0, 0], unbreakable: true } : {}),
     ...(hasClass('resume-records') ? { unbreakable: true } : {}),
@@ -130,8 +151,15 @@ export function buildResumePdfDefinition(snapshot: HTMLElement, title: string): 
   return {
     info: { title },
     pageSize: 'A4',
-    pageMargins: [40, 40, 40, 40],
-    defaultStyle: { font: 'Paperlogy', fontSize: 10, color: '#20242b', lineHeight: 1.3 },
+    pageMargins: [40, 36, 40, 40],
+    defaultStyle: { font: 'Paperlogy', fontSize: 10, color: '#20242b', lineHeight: 1.2 },
+    footer: (currentPage, pageCount) => ({
+      text: `${currentPage} / ${pageCount}`,
+      alignment: 'center',
+      fontSize: 8,
+      color: '#727b88',
+      margin: [0, 14, 0, 0],
+    }),
     content: Array.from(snapshot.children).map((element) => toPdfContent(element as HTMLElement)),
     pageBreakBefore: (node, container) =>
       Boolean(node.headlineLevel && container.getFollowingNodesOnPage().length === 0),
